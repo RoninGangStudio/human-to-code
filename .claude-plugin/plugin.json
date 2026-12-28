@@ -1,0 +1,18 @@
+{
+  "name": "human-to-code-translator",
+  "version": "0.2.0",
+  "description": "Describe your idea in everyday words, answer up to 5 simple questions, and get a ready-to-paste prompt for Claude Code, Codex, Cursor, OpenCode or Gemini CLI.",
+  "author": {
+    "name": "Ronin Gang Studio"
+  },
+  "homepage": "https://roningangstudio.com",
+  "keywords": [
+    "prompts",
+    "no-code",
+    "claude-code",
+    "codex",
+    "cursor",
+    "spec"
+  ],
+  "license": "SEE LICENSE IN LICENSE"
+}

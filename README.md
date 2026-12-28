@@ -9,11 +9,18 @@ Una app gratis para gente que no programa. Escribís tu idea como te salga, cont
 
 - Funciona en celular y computadora, en castellano y en inglés.
 - No pide cuenta. Lo que escribís queda en tu navegador, salvo que decidas mandárnoslo.
-- Esta versión web usa preguntas fijas.
+- No trae tokens. Elegís: 5 preguntas básicas sin IA, tu propia API key (Claude, OpenAI, Gemini, OpenRouter o Groq) o seguir en tu agente.
+- Tu clave queda solo en esa pestaña y va directo a tu proveedor.
+
+**Instalalo en Claude Code, Codex y OpenCode:**
+
+```
+npx skills add RoninGangStudio/human-to-code -g -a claude-code codex opencode -y
+```
+
+**App de Claude:** bajá el [plugin](https://roningangstudio.github.io/human-to-code/human-to-code-translator.plugin). También está la [skill en .zip](https://roningangstudio.github.io/human-to-code/human-to-code-translator.zip).
 
 **¿Preferís que lo construyamos nosotros?** Hacemos webs, apps y agentes de IA: [roningangstudio.com](https://roningangstudio.com/?utm_source=github)
-
-**¿Lo querés dentro de tu Claude?** Pedí el plugin gratis: roningangstudio@gmail.com
 
 ## English
 
@@ -21,11 +28,18 @@ A free app for people who don't code. Write your idea however it comes out, answ
 
 - Works on phone and computer, in Spanish and English.
 - No account. What you write stays in your browser unless you choose to send it to us.
-- This web version uses fixed questions.
+- It brings no tokens. Choose 5 basic questions without AI, your own API key (Claude, OpenAI, Gemini, OpenRouter or Groq), or carry on in your agent.
+- Your key stays in that tab only and goes straight to your provider.
+
+**Install it in Claude Code, Codex and OpenCode:**
+
+```
+npx skills add RoninGangStudio/human-to-code -g -a claude-code codex opencode -y
+```
+
+**Claude app:** download the [plugin](https://roningangstudio.github.io/human-to-code/human-to-code-translator.plugin). There is also the [skill as a .zip](https://roningangstudio.github.io/human-to-code/human-to-code-translator.zip).
 
 **Rather have us build it?** We make websites, apps and AI agents: [roningangstudio.com](https://roningangstudio.com/en/?utm_source=github)
-
-**Want it inside your Claude?** Ask for the free plugin: roningangstudio@gmail.com
 
 ---
 

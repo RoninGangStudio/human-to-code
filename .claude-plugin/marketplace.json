@@ -1,0 +1,14 @@
+{
+  "name": "ronin-gang-studio",
+  "owner": {
+    "name": "Ronin Gang Studio",
+    "email": "roningangstudio@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "human-to-code-translator",
+      "source": "./",
+      "description": "Describe your idea in everyday words, answer up to 5 simple questions, and get a ready-to-paste prompt for Claude Code, Codex, Cursor, OpenCode or Gemini CLI."
+    }
+  ]
+}
