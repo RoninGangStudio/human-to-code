@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Human to code</title>
+<meta name="claude:search" content="App that turns a plain-language idea into a ready-to-paste prompt for AI coding agents. The person writes an idea, answers up to five simple questions and copies the finished prompt. Immersive 3D scene: a cloud of loose cubes builds a pair of code braces with each answer, and the page turns from black to yellow. At the end it offers Ronin Gang Studio's paid services and a free plugin. Spanish and English. Also: prompt generator, idea to prompt, vibecoding helper.">
+<meta name="description" content="Contá tu idea, contestá hasta 5 preguntas y llevate el prompt para tu agente de código. Gratis, por Ronin Gang Studio.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B0B0B;--ink:#F2F0EB;--soft:#A5A29A;--line:#3d3c39;--field:#141414;--go:#F3E721;--onGo:#0B0B0B}
+:root.done{color-scheme:light;--bg:#F3E721;--ink:#0B0B0B;--soft:#3a380c;--line:#8f880f;--field:#fbf6a0;--go:#0B0B0B;--onGo:#F3E721}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip;transition:background-color .9s,color .5s}
+h1,h2{font:400 52px/1 "Bebas Neue",Impact,sans-serif;margin:0;text-wrap:balance}
+button,a.btn{font:600 16px/1.25 Montserrat,system-ui,sans-serif;min-height:48px;border-radius:12px;cursor:pointer;color:inherit;background:none;border:0;padding:12px 16px}
+:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+canvas#scene{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.app{position:relative;min-height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:8px;padding:10px 20px;z-index:2;background:linear-gradient(var(--bg) 40%,transparent)}
+header a{color:inherit;text-decoration:none;padding:11px 0;font:400 22px/1 "Bebas Neue",Impact,sans-serif;margin-right:auto}
+header button{min-height:44px;padding:8px 12px}
+.gap{flex:1;min-height:36vh}
+.done .gap{min-height:24vh}
+main{position:relative;width:100%;max-width:640px;margin:0 auto;padding:8px 20px 24px}
+main::before{content:"";position:absolute;inset:-40px -50vw 0;background:linear-gradient(transparent,var(--bg) 64px);z-index:-1}
+.app{isolation:isolate;overflow-x:clip}
+section{display:grid;gap:16px}
+section>*{animation:up .5s both cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+p{margin:0}.soft{color:var(--soft);font-size:15px}
+.box{position:relative;display:block}
+textarea,input{width:100%;font:500 17px/1.45 Montserrat,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+textarea{resize:none;height:112px;display:block}
+textarea::placeholder,input::placeholder{color:var(--soft);opacity:1}
+textarea:focus,input:focus{outline:0;border-color:var(--go)}
+#mic{position:absolute;right:6px;bottom:6px;min-height:44px;padding:8px 14px;background:var(--field);color:var(--soft)}
+#mic[aria-pressed=true]{color:var(--go)}
+.go{background:var(--go)!important;color:var(--onGo)!important;width:100%;font-size:17px!important;min-height:56px!important;transition:transform .15s}
+.go:active{transform:scale(.98)}.go:disabled{background:var(--field)!important;color:var(--soft)!important;box-shadow:inset 0 0 0 1.5px var(--line);cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1.5px solid var(--line);font-size:14px;font-weight:500;min-height:44px;padding:8px 14px;border-radius:22px}
+.opts{display:grid;gap:8px}
+.opts button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--field);min-height:56px;transition:border-color .15s,transform .15s}
+.opts button:hover,.chips button:hover{border-color:var(--go)}.opts button:active{transform:scale(.985)}
+.opts small{flex:none;font-size:13px;font-weight:600;color:var(--go)}
+form.own{display:flex;gap:8px}form.own button{flex:none;background:var(--field);border:1.5px solid var(--line)}
+.row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
+.row button{padding-inline:0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font-size:15px}
+.bar{display:flex;gap:6px}.bar i{flex:1;height:5px;border-radius:3px;background:var(--line)}.bar i.on{background:var(--go)}
+pre{margin:0;max-height:min(36vh,340px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:500 14px/1.6 Montserrat,system-ui,sans-serif;background:#0B0B0B;color:#F2F0EB;border-radius:14px;padding:18px}
+.soft a{color:var(--ink);font-weight:600;text-underline-offset:4px;display:inline-block;padding:6px 0}
+.offer{display:grid;gap:14px;padding-top:12px}
+.offer h3{font:400 38px/1 "Bebas Neue",Impact,sans-serif;margin:0;text-wrap:balance}
+.offer .btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+.offer .btn.line{border:1.5px solid var(--ink)}
+.plans{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+.plans a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;color:inherit;text-decoration:none;border-bottom:1.5px solid var(--line)}
+.plans b{display:block;font-weight:800}.plans span span{font-size:14px}
+.plans em{flex:none;font:400 26px/1 "Bebas Neue",Impact,sans-serif}
+.plans a:hover b{text-decoration:underline;text-underline-offset:4px}
+.gift{border-top:1.5px solid var(--line);padding-top:16px;display:grid;gap:4px}
+.gift a{color:inherit;font-weight:800;overflow-wrap:anywhere;display:inline-block;padding:10px 0}
+#note{min-height:0}
+@media(min-width:900px){
+ .gap,.done .gap{display:none}
+ main{margin:auto 0;max-width:none;width:50%;padding:16px 24px 40px max(5vw,32px)}
+ .done main{width:54%}
+ main::before{inset:-200px -80px -200px 0;background:linear-gradient(90deg,var(--bg) 78%,transparent)}
+ header{padding:14px max(5vw,32px)}
+ h1{font-size:76px}h2{font-size:52px}section{max-width:600px}
+ .done h2{font-size:60px}
+}
+@media(max-width:480px){.gap{min-height:32vh}.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding:2px 20px;scrollbar-width:none}.chips button{flex:none}h1{font-size:50px}h2{font-size:36px}textarea{height:96px}}
+</style>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="app">
+ <header><a id="home" target="_blank" rel="noopener" href="https://roningangstudio.com/">Ronin Gang Studio</a><claude-share></claude-share><button id="lang" type="button">English</button></header>
+ <div class="gap"></div>
+ <main id="main">
+  <section id="idea">
+   <h1 data-t="h1">Contá tu idea. Llevate el prompt.</h1>
+   <p data-t="sub">Escribila como te salga. Te hago 5 preguntas como máximo y te doy el texto listo para pegar en Claude Code, Codex o Cursor.</p>
+   <div class="box"><textarea id="txt" maxlength="4000" data-tl="label" aria-label="Tu idea" data-tp="ph" placeholder="Quiero una app para…"></textarea><button id="mic" type="button" hidden aria-pressed="false">Hablar</button></div>
+   <div class="chips" id="chips"></div>
+   <button class="go" id="start" type="button" disabled data-t="start">Empezar</button>
+   <p class="soft"><span data-t="by">Una herramienta gratis de Ronin Gang Studio. Hacemos webs, apps y agentes de IA.</span> <a id="site" target="_blank" rel="noopener" href="https://roningangstudio.com/" data-t="see">Conocenos</a></p>
+  </section>
+  <section id="think" hidden aria-live="polite"><h2 id="thinkT"></h2><p class="soft" id="thinkS"></p></section>
+  <section id="ask" hidden></section>
+  <section id="result" hidden></section>
+  <p id="note" class="soft" role="status"></p>
+ </main>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);
+const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const k in props)k in e?e[k]=props[k]:e.setAttribute(k,props[k]);e.append(...kids);return e};
+const MAIL='roningangstudio@gmail.com';
+const UTM='utm_source=human-to-code',SITE='https://roningangstudio.com/';
+const url=k=>k==='ag'?`${SITE}agentes?${UTM}`:S.lang==='en'?`${SITE}en/?${UTM}`:`${SITE}?${UTM}${k==='web'?'#paquetes':''}`;
+const out=(k,props,...kids)=>el('a',{href:url(k),target:'_blank',rel:'noopener',...props},...kids);
+const pitch=()=>`${t().hi}\n\n${S.idea.slice(0,700)}${S.qa.length?'\n\n'+S.qa.map(x=>`${x.q} ${x.a.slice(0,160)}`).join('\n'):''}`;
+const T={
+es:{other:'English',h1:'Contá tu idea. Llevate el prompt.',sub:'Escribila como te salga. Te hago 5 preguntas como máximo y te doy el texto listo para pegar en Claude Code, Codex o Cursor.',label:'Tu idea',ph:'Quiero una app para…',start:'Empezar',talk:'Hablar',stop:'Listo',
+ chips:[['Turnos para mi negocio','Quiero una app para que mis clientes saquen turno desde el celular, sin tener que escribirme'],['Una web que venda','Quiero una página que muestre lo que hago y que la gente me pueda comprar o escribir'],['Ordenar mis gastos','Quiero algo muy simple para anotar mis gastos y ver en qué se me va la plata']],
+ t1:'Estoy pensando qué preguntarte',t2:'Escribo tu prompt',ts:'Unos segundos',q:n=>`Pregunta ${n} de 5 como máximo`,rec:'Recomendada',own:'O contestá a tu manera',send:'Enviar',back:'Volver',decide:'Decidí vos y dame el prompt',
+ ready:'Tu prompt está listo',copy:'Copiar prompt',copied:'Copiado. Pegalo en tu herramienta.',nocopy:'No pude copiarlo. Mantené apretado el texto para seleccionarlo.',again:'Otra idea',edit:'Cambiar mi última respuesta',
+ by:'Una herramienta gratis de Ronin Gang Studio. Hacemos webs, apps y agentes de IA.',see:'Conocenos',offer:'¿Preferís que te lo hagamos nosotros?',offerS:'Ya tenés la idea clara. En Ronin Gang Studio la construimos por vos.',wa:'Mandar mi idea por WhatsApp',web:'Ver todo en roningangstudio.com',hi:'Hola Ronin, quiero que me hagan esto:',
+ plans:[['Landing','Una página que presenta y vende','desde USD 100','web'],['Web completa','Varias secciones, lista para tu negocio','desde USD 490','web'],['Equipo de agentes de IA','1 coordinador y 4 especialistas, instalados','USD 490','ag'],['Agente a medida','Diseñado para cómo trabajás vos','desde USD 1.200','ag']],
+ gift:'¿Lo querés dentro de tu Claude? Mandanos un mail y te enviamos el plugin gratis.',subj:'Quiero el plugin Human-to-Code',
+ basic:'Claude no está disponible acá, así que sigo con las preguntas básicas.',cut:'El texto quedó cortado. Probá con una idea más corta.',lost:'Se cortó la conexión con Claude. Armé el prompt con tus respuestas.'},
+en:{other:'Español',h1:'Tell your idea. Take the prompt.',sub:'Write it however it comes out. I ask 5 questions at most and hand you text ready to paste into Claude Code, Codex or Cursor.',label:'Your idea',ph:'I want an app for…',start:'Start',talk:'Speak',stop:'Done',
+ chips:[['Bookings for my business','I want an app where my customers book a time from their phone without having to message me'],['A site that sells','I want a page that shows what I do and lets people buy from me or write to me'],['Sort out my spending','I want something very simple to log my expenses and see where my money goes']],
+ t1:'Working out what to ask you',t2:'Writing your prompt',ts:'A few seconds',q:n=>`Question ${n} of 5 at most`,rec:'Recommended',own:'Or answer your own way',send:'Send',back:'Back',decide:'You decide, give me the prompt',
+ ready:'Your prompt is ready',copy:'Copy prompt',copied:'Copied. Paste it into your tool.',nocopy:'I could not copy it. Press and hold the text to select it.',again:'Another idea',edit:'Change my last answer',
+ by:'A free tool by Ronin Gang Studio. We make websites, apps and AI agents.',see:'Meet us',offer:'Rather have us build it?',offerS:'Your idea is clear now. At Ronin Gang Studio we build it for you.',wa:'Send my idea on WhatsApp',web:'See everything at roningangstudio.com',hi:'Hi Ronin, I would like you to build this:',
+ plans:[['Landing page','One page that presents and sells','from USD 100','web'],['Full website','Several sections, ready for your business','from USD 490','web'],['AI agent team','1 coordinator and 4 specialists, installed','USD 490','ag'],['Custom agent','Designed around how you work','from USD 1,200','ag']],
+ gift:'Want it inside your Claude? Email us and we will send you the plugin for free.',subj:'I want the Human-to-Code plugin',
+ basic:'Claude is not available here, so I will use the basic questions.',cut:'The text was cut short. Try a shorter idea.',lost:'The connection to Claude dropped. I built the prompt from your answers.'}};
+// Used when Claude cannot be reached
+const BASIC={
+es:[['¿Quién lo va a usar?',['Mis clientes','Solo yo','Mi equipo y yo']],['¿Dónde lo van a usar más?',['En el celular','En la compu','En los dos por igual']],['¿Qué no puede faltar en la primera versión?',['Una sola función, muy bien hecha','Guardar datos y verlos después','Recibir pagos o pedidos']],['¿Ya tenés algo armado?',['No, arranco de cero','Sí, una web o app para mejorar','Solo tengo el diseño o la idea dibujada']],['¿Cómo querés que se sienta?',['Simple y claro','Elegante y oscuro','Con mucho color y energía']]],
+en:[['Who will use it?',['My customers','Only me','My team and me']],['Where will they use it most?',['On the phone','On the computer','Both equally']],['What must the first version have?',['One thing, done very well','Save data and see it later','Take payments or orders']],['Do you already have something built?',['No, starting from zero','Yes, a site or app to improve','Only a design or a sketch']],['How should it feel?',['Simple and clear','Elegant and dark','Full of color and energy']]]};
+let S={lang:(navigator.language||'es').startsWith('en')?'en':'es',view:'idea',idea:'',qa:[],cur:null,out:null,basic:false},run=0,sample=null,ctl=null;
+const t=()=>T[S.lang];
+const sampleP=(async()=>{try{sample=await window.claude?.use?.('sample')||null}catch{sample=null}return sample})();
+const world={p:0,busy:0,pulse:0};
+const note=m=>$('note').textContent=m||'';
+
+function show(v,focus=true){
+ S.view=v;for(const i of['idea','think','ask','result'])$(i).hidden=i!==v;
+ document.documentElement.classList.toggle('done',v==='result');
+ world.busy=v==='think'?1:0;
+ world.p=v==='result'?1:v==='idea'?0:Math.min(.86,S.qa.length*.172);
+ if(focus&&v!=='idea'){scrollTo(0,0);$(v).querySelector('h2')?.focus({preventScroll:true})}
+ save();
+}
+function words(){
+ document.documentElement.lang=S.lang;$('lang').textContent=t().other;
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);
+ $('home').href=$('site').href=url();$('txt').placeholder=t().ph;$('txt').ariaLabel=t().label;$('mic').textContent=listening?t().stop:t().talk;
+ $('chips').replaceChildren(...t().chips.map(([a,b])=>el('button',{type:'button',onclick(){$('txt').value=b;typed();$('start').focus()}},a)));
+}
+function typed(){S.idea=$('txt').value;$('start').disabled=S.idea.trim().length<4;world.pulse=1;save()}
+function think(final){$('thinkT').textContent=final?t().t2:t().t1;$('thinkT').tabIndex=-1;$('thinkS').textContent=t().ts;show('think')}
+
+const talk=()=>`Idea, in the person's own words:\n"""${S.idea}"""\n\nInterview so far:\n${S.qa.map((x,i)=>`${i+1}. ${x.q}\n   Answer: ${x.a}`).join('\n')||'(nothing yet)'}`;
+const LANG=()=>S.lang==='es'?'Rioplatense Spanish (vos)':'plain English';
+const askP=()=>`You interview a non-technical person about software they want, so that a complete prompt for an AI coding agent can be written afterwards. People leave out half of what they have in mind: draw it out.
+
+${talk()}
+
+Pick the biggest gap that would change what gets built: who uses it and when; what they see and do from opening it to the result; what the first version must have; what it connects to or starts from; how it should look and feel.
+Rules: one single question, under 16 words, everyday words, no technical terms, specific to THIS idea. Never ask what was already said. Never ask technical decisions. Give 3 concrete, different answers of under 9 words each, the best one for this person first. You have asked ${S.qa.length} of 5 at most: if the picture is already complete, finish.
+Write in ${LANG()}.
+Reply only with JSON: {"done":false,"question":"...","options":["...","...","..."]} or {"done":true}`;
+const endP=()=>`Turn this idea and interview into one complete, self-contained prompt for an AI coding agent (Claude Code, Codex, Cursor or similar) that has not seen the conversation.
+
+${talk()}
+
+Write in ${LANG()}. Output the prompt only: no introduction, no closing remark, no code fences. Use short headings starting with "# " in this order, dropping any that adds nothing: task; context; expected result (what the person sees and does); before changing anything (inspect the project if one exists, report contradictions); functional requirements (numbered, observable); technical requirements (simplest reliable stack, justified; only components a requirement needs); assumptions (everything the person did not confirm); steps (small, verifiable); constraints (preserve what works, never delete user data, never expose secrets, never invent keys or integrations, ask for what is missing); tests; done when (checklist); final report (what was verified and how, no claims without evidence).
+Preserve the person's intention. Do not add features nobody asked for. Never leave a placeholder. 450 to 750 words.`;
+
+async function next(){
+ const id=++run;note(S.basic&&window.claude?t().basic:'');
+ if(S.qa.length>=5)return finish();
+ if(!S.basic){
+  think(false);
+  if(!sample)await Promise.race([sampleP,new Promise(r=>setTimeout(r,5000))]);
+  if(id!==run)return;
+  if(sample)try{
+   ctl=new AbortController();
+   const r=await sample.json(askP(),{signal:ctl.signal,cache:false});
+   if(id!==run)return;
+   if(r?.done===true&&S.qa.length)return finish();
+   const o=Array.isArray(r?.options)?r.options.filter(x=>typeof x==='string'&&x.trim()).slice(0,4):[];
+   if(typeof r?.question!=='string'||!r.question.trim())throw 0;
+   S.cur={q:r.question,o};return drawAsk();
+  }catch{if(id!==run)return}
+  S.basic=true;if(window.claude)note(t().basic);
+ }
+ const b=BASIC[S.lang].find(x=>!S.qa.some(y=>y.q===x[0]));
+ if(!b)return finish();
+ S.cur={q:b[0],o:b[1]};drawAsk();
+}
+function drawAsk(){
+ const c=S.cur,n=S.qa.length;
+ const inp=el('input',{id:'own',maxLength:600,placeholder:t().own,autocomplete:'off',oninput(){world.pulse=1}});inp.ariaLabel=t().own;
+ $('ask').replaceChildren(
+  el('div',{className:'bar'},...[0,1,2,3,4].map(i=>el('i',{className:i<=n?'on':''}))),
+  el('p',{className:'soft'},t().q(n+1)),
+  el('h2',{tabIndex:-1},c.q),
+  el('div',{className:'opts'},...c.o.map((o,i)=>el('button',{type:'button',onclick:()=>answer(o)},el('span',{},o),...(i?[]:[el('small',{},t().rec)])))),
+  el('form',{className:'own',onsubmit(e){e.preventDefault();if(inp.value.trim())answer(inp.value.trim())}},inp,el('button',{type:'submit'},t().send)),
+  el('div',{className:'row'},el('button',{type:'button',onclick:back},t().back),el('button',{type:'button',onclick:finish},t().decide)));
+ show('ask');
+}
+function answer(a){S.qa.push({...S.cur,a});world.pulse=1;next()}
+function back(){run++;ctl?.abort();const l=S.qa.pop();S.out=null;note();if(!l){show('idea');$('txt').focus();return}S.cur={q:l.q,o:l.o};drawAsk()}
+
+function local(){
+ const es=S.lang==='es',L=(a,b)=>es?a:b,A=S.qa.map(x=>`- ${x.q} ${x.a}`).join('\n');
+ return `# ${L('Tarea','Task')}
+${L('Construí lo que pide esta persona, que no sabe programar. En sus palabras:','Build what this person asks for. They do not code. In their words:')}
+"${S.idea.trim()}"
+${A?`\n# ${L('Lo que ya respondió','What they already answered')}\n${A}\n`:''}
+# ${L('Antes de cambiar nada','Before changing anything')}
+- ${L('Si ya existe un proyecto, revisá su estructura, tecnología y funciones. Si algo contradice este pedido, avisá antes de seguir.','If a project already exists, inspect its structure, stack and features. If anything contradicts this request, say so before continuing.')}
+- ${L('Resumí en lenguaje simple qué vas a construir y qué estás suponiendo.','Summarize in plain language what you will build and what you are assuming.')}
+
+# ${L('Requisitos','Requirements')}
+1. ${L('Resolver la idea completa de principio a fin con la menor cantidad de pasos posible.','Solve the whole idea end to end in as few steps as possible.')}
+2. ${L('Que se entienda sin explicación y funcione bien en celular y compu.','Be understandable without explanation and work well on phone and computer.')}
+3. ${L('Mostrar mensajes claros cuando algo falla o todavía no hay datos.','Show clear messages when something fails or there is no data yet.')}
+4. ${L('Usar la solución más simple y confiable. Sumá base de datos, cuentas o pagos solo si la idea lo necesita.','Use the simplest reliable solution. Add a database, accounts or payments only if the idea needs them.')}
+
+# ${L('Pasos','Steps')}
+1. ${L('Una primera versión que ya se pueda usar.','A first version that can already be used.')}
+2. ${L('Mejoras chicas, comprobando cada una antes de seguir.','Small improvements, checking each one before moving on.')}
+
+# ${L('Límites','Constraints')}
+- ${L('Conservá lo que ya funciona y no borres datos de usuarios.','Keep what already works and never delete user data.')}
+- ${L('No expongas claves ni inventes integraciones. Si falta algo, pedilo.','Never expose keys or invent integrations. If something is missing, ask for it.')}
+- ${L('No agregues funciones que nadie pidió.','Do not add features nobody asked for.')}
+
+# ${L('Está terminado cuando','Done when')}
+- [ ] ${L('Se puede completar la idea de principio a fin, en celular y en compu.','The idea can be completed end to end, on phone and computer.')}
+- [ ] ${L('Los datos inválidos y los errores no rompen nada.','Invalid data and errors break nothing.')}
+- [ ] ${L('Contaste qué probaste, cómo y qué quedó pendiente, sin afirmar nada sin evidencia.','You reported what you tested, how, and what is pending, claiming nothing without evidence.')}`;
+}
+async function finish(){
+ const id=++run;ctl?.abort();think(true);let msg=S.basic&&window.claude?t().basic:'',out='';
+ if(sample&&!S.basic){
+  try{ctl=new AbortController();const r=await sample(endP(),{signal:ctl.signal,cache:false});if(id!==run)return;out=(r.text||'').trim();if(r.truncated)msg=t().cut}catch{if(id!==run)return;msg=t().lost}
+ }else await new Promise(r=>setTimeout(r,900));
+ if(id!==run)return;
+ S.out=out||local();S.msg=msg;drawResult();
+}
+function drawResult(){
+ const pre=el('pre',{tabIndex:0},S.out);
+ const cp=el('button',{type:'button',className:'go',async onclick(){try{await navigator.clipboard.writeText(S.out);note(t().copied);cp.textContent=t().copied}catch{getSelection().selectAllChildren(pre);note(t().nocopy)}}},t().copy);
+ $('result').replaceChildren(el('h2',{tabIndex:-1},t().ready),cp,pre,
+  el('div',{className:'row'},...(S.qa.length?[el('button',{type:'button',onclick:back},t().edit)]:[]),el('button',{type:'button',onclick:reset},t().again)),
+  el('div',{className:'offer'},el('h3',{},t().offer),el('p',{},t().offerS),
+   el('a',{className:'btn go',target:'_blank',rel:'noopener',href:`https://wa.me/5492215571069?text=${encodeURIComponent(pitch())}`},t().wa),
+   el('ul',{className:'plans'},...t().plans.map(([a,b,c,k])=>el('li',{},out(k,{},el('span',{},el('b',{},a),el('span',{},b)),el('em',{},c))))),
+   out('',{className:'btn line'},t().web)),
+  el('div',{className:'gift'},el('p',{},t().gift),el('p',{},el('a',{href:`mailto:${MAIL}?subject=${encodeURIComponent(t().subj)}`},MAIL))));
+ show('result');note(S.msg);
+}
+function reset(){run++;S={...S,idea:'',qa:[],cur:null,out:null,basic:false,msg:''};$('txt').value='';typed();note();show('idea');scrollTo(0,0);$('txt').focus()}
+
+function save(){try{localStorage.setItem('h2c',JSON.stringify(S))}catch{}}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+function boot(d){
+ try{d=d?.view?d:JSON.parse(localStorage.getItem('h2c')||'null')}catch{d=null}
+ if(d?.view&&T[d.lang]&&Array.isArray(d.qa))S={...S,...d};
+ $('txt').value=S.idea||'';words();const v=S.view;typed();
+ if(v==='result'&&S.out)drawResult();else if((v==='ask'||v==='think')&&S.cur)drawAsk();else show('idea',false);
+}
+$('txt').oninput=typed;
+$('txt').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!$('start').disabled)$('start').click()};
+$('start').onclick=()=>{S.qa=[];S.out=null;S.basic=false;S.idea=$('txt').value.trim();dict?.stop?.();next()};
+$('lang').onclick=()=>{S.lang=S.lang==='es'?'en':'es';words();note();if(S.view==='ask')drawAsk();else if(S.view==='result')drawResult();save()};
+// Voice, where the viewer's app offers it
+let dict=null,listening=false,base='';
+(async()=>{try{dict=await window.claude?.use?.('dictation')||null}catch{}
+ if(!dict)return;$('mic').hidden=false;
+ const put=x=>{$('txt').value=(base+(base&&x?' ':'')+x).slice(0,4000);typed()};
+ dict.onPartial(({text})=>put(text));dict.onFinal(({text})=>{put(text);base=$('txt').value});
+ dict.onState(({state})=>{listening=state==='listening';$('mic').ariaPressed=listening;$('mic').textContent=listening?t().stop:t().talk});
+ $('mic').onclick=()=>{if(listening){dict.stop();return}base=$('txt').value.trim();dict.start().catch(e=>{if(e?.code==='not_granted')$('mic').hidden=true})};
+})();
+hot?.ready?hot.ready(boot):boot(hot?.data);
+window.__world=world;
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>
+if(window.THREE)(async()=>{
+ const W=window.__world,cv=document.getElementById('scene'),main=document.getElementById('main');
+ let R;try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'high-performance'})}catch{return}
+ try{await Promise.race([document.fonts.load('800 200px Montserrat','{}'),new Promise(r=>setTimeout(r,2500))])}catch{}
+ const still=matchMedia('(prefers-reduced-motion:reduce)');
+ // Read the braces from the typeface and turn them into a voxel grid
+ const GW=52,GH=40,K=8,c2=document.createElement('canvas');c2.width=GW*K;c2.height=GH*K;
+ const g=c2.getContext('2d',{willReadFrequently:true});g.textAlign='center';g.textBaseline='alphabetic';g.font=`800 ${GH*K*.84}px Montserrat,Arial,sans-serif`;
+ const m=g.measureText('{'),y0=GH*K/2+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2;
+ g.fillText('{',GW*K*.2,y0);g.fillText('}',GW*K*.8,y0);
+ const px=g.getImageData(0,0,c2.width,c2.height).data,cells=[];
+ for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(px[((y*K+K/2)*c2.width+x*K+K/2)*4+3]>120)for(let z=-2;z<=2;z++)cells.push([x-GW/2+.5,GH/2-y-.5,z,0]);
+ for(let x=-6;x<=6;x++)for(let y=-6;y<=6;y++)for(let z=-6;z<=6;z++){const d=Math.hypot(x,y,z);if(d<=6.2&&d>4.4)cells.push([x,y,z,1])}
+ const n=cells.length,A=new Float32Array(n*3),B=new Float32Array(n*3),C=new Float32Array(n*4);
+ cells.forEach(([x,y,z,core],i)=>{
+  B.set([x,y,z],i*3);
+  const u=Math.random()*2-1,a=Math.random()*6.283,s=Math.sqrt(1-u*u),r=core?3+Math.random()*6:12+Math.pow(Math.random(),1.6)*30;
+  A.set([s*Math.cos(a)*r,u*r*.8,s*Math.sin(a)*r],i*3);
+  C.set([core?0:Math.min(1,Math.max(0,(y+GH/2)/GH*.75+Math.random()*.25)),Math.random(),Math.random(),core],i*4);
+ });
+ const box=new THREE.BoxGeometry(1,1,1),geo=new THREE.InstancedBufferGeometry();
+ geo.index=box.index;geo.setAttribute('position',box.attributes.position);geo.setAttribute('normal',box.attributes.normal);
+ geo.setAttribute('a',new THREE.InstancedBufferAttribute(A,3));geo.setAttribute('b',new THREE.InstancedBufferAttribute(B,3));geo.setAttribute('c',new THREE.InstancedBufferAttribute(C,4));geo.instanceCount=n;
+ const U={t:{value:0},p:{value:0},pulse:{value:0},busy:{value:0},flip:{value:0}};
+ const mat=new THREE.ShaderMaterial({uniforms:U,vertexShader:`
+ attribute vec3 a,b;attribute vec4 c;uniform float t,p,pulse,busy;varying vec3 vN;varying float vC,vL,vD,vR;
+ mat3 rot(vec3 k,float w){k=normalize(k);float s=sin(w),o=cos(w),q=1.-o;return mat3(q*k.x*k.x+o,q*k.x*k.y+s*k.z,q*k.x*k.z-s*k.y,q*k.x*k.y-s*k.z,q*k.y*k.y+o,q*k.y*k.z+s*k.x,q*k.x*k.z+s*k.y,q*k.y*k.z-s*k.x,q*k.z*k.z+o);}
+ void main(){
+  float l=smoothstep(c.x*.8,c.x*.8+.2,p);l=l*l*(3.-2.*l);
+  float w=t*(.05+.12*c.y);float cs=cos(w),sn=sin(w);
+  vec3 q=vec3(a.x*cs-a.z*sn,a.y,a.x*sn+a.z*cs);
+  q+=vec3(sin(t*.5+a.y*.3+c.z*6.),cos(t*.4+a.x*.25),sin(t*.45+a.z*.3))*(1.1+busy*1.6);
+  q*=1.+pulse*.09*(.4+c.y)-busy*.16;
+  vec3 e=b;e+=normalize(b+.01)*sin(t*1.6+b.y*.35+b.x*.2)*(.12+busy*.45);
+  vec3 m=mix(q,e,l);m.z+=sin(l*3.1416)*(6.+10.*c.y);
+  mat3 r=rot(vec3(c.y-.5,c.z-.5,.35),(1.-l)*(t*(.3+c.y)+c.z*6.));
+  float s=mix(.35+c.y*c.y*1.25,.9,l);
+  vec4 v=modelViewMatrix*vec4(m+r*(position*s),1.);
+  vN=normalize(normalMatrix*(r*normal));vC=c.w;vL=l;vD=-v.z;vR=c.z;gl_Position=projectionMatrix*v;}`,
+ fragmentShader:`
+ uniform float flip,busy,t;varying vec3 vN;varying float vC,vL,vD,vR;
+ void main(){vec3 N=normalize(vN);float d=max(dot(N,normalize(vec3(-.5,.75,.6))),0.),k=max(dot(N,normalize(vec3(.8,-.2,.3))),0.);
+  vec3 white=vec3(.95,.94,.92),yel=vec3(.953,.906,.129),gr=vec3(.36,.355,.34);
+  vec3 night=mix(mix(gr,white,max(vL,step(.8,vR)*.8)),yel,vC)*(.2+.85*d+.14*k);
+  vec3 day=mix(vec3(.045),vec3(1.,.995,.96),vC)*(.5+.6*d+.2*k)+vec3(.10,.095,.01)*k*(1.-vC);
+  vec3 col=mix(night,day,flip);
+  vec3 bg=mix(vec3(.043),vec3(.953,.906,.129),flip);
+  gl_FragColor=vec4(mix(col,bg,smoothstep(120.,190.,vD)*.85),1.);}`});
+ const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;
+ const sc=new THREE.Scene(),grp=new THREE.Group();grp.add(mesh);sc.add(grp);
+ const D=130,cam=new THREE.PerspectiveCamera(34,1,1,400);cam.position.z=D;
+ let w=0,h=0,tx=0,ty=0,mx=0,my=0,pos=null,last=0,clock=0;
+ const size=()=>{w=innerWidth;h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,w<700?1.75:2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(still.matches)req()};
+ addEventListener('pointermove',e=>{tx=e.clientX/w-.5;ty=e.clientY/h-.5},{passive:true});
+ // The object always lives in whatever space the text leaves free
+ function spot(){const r=main.getBoundingClientRect(),wide=w>=900;let x,y,s;
+  if(wide){const l=r.right;x=(l+w)/2;y=h*.52;s=Math.min((w-l)*.47,h*.4)}
+  else{const top=52,bot=Math.max(r.top,h*.12);x=w/2;y=(top+bot)/2;s=Math.min(w*.4,Math.max(40,(bot-top)*.62))}
+  return[x,y,s]}
+ let queued=false;const req=()=>{if(!queued){queued=true;requestAnimationFrame(frame)}};
+ function frame(now){queued=false;const dt=Math.min(.05,(now-last)/1000||.016);last=now;const quiet=still.matches,e=k=>quiet?1:1-Math.exp(-dt*k);
+  if(!quiet)clock+=dt*(1+U.busy.value*2.2);U.t.value=clock+20;
+  U.p.value+=(W.p-U.p.value)*e(1.9);U.busy.value+=(W.busy-U.busy.value)*e(3);U.flip.value+=((W.p===1?1:0)-U.flip.value)*e(3.2);
+  W.pulse*=quiet?0:Math.exp(-dt*4);U.pulse.value+=(W.pulse-U.pulse.value)*e(14);
+  mx+=(tx-mx)*e(3);my+=(ty-my)*e(3);
+  const q=spot();pos=pos?pos.map((v,i)=>v+(q[i]-v)*e(3.5)):q;
+  const wpp=2*D*Math.tan(17*Math.PI/180)/h;
+  grp.position.set((pos[0]-w/2)*wpp,-(pos[1]-h/2)*wpp,0);grp.scale.setScalar(pos[2]*wpp/25);
+  grp.rotation.y=mx*.7+(quiet?-.35:Math.sin(clock*.35)*.38);grp.rotation.x=my*.35+(quiet?.1:Math.sin(clock*.27)*.1);
+  R.render(sc,cam);if(!quiet&&!document.hidden)req()}
+ addEventListener('resize',size);document.addEventListener('visibilitychange',()=>{last=performance.now();req()});
+ still.addEventListener?.('change',req);
+ new MutationObserver(()=>{if(still.matches)setTimeout(req,30)}).observe(main,{subtree:true,attributes:true,childList:true});
+ cv.addEventListener('webglcontextlost',e=>e.preventDefault());
+ size();req();
+})();
+</script>
+</body>
+</html>
