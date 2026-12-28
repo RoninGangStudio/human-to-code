@@ -5,13 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://api.anthropic.com https://api.openai.com https://openrouter.ai https://api.groq.com https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Human to code</title>
-<meta name="claude:search" content="App that turns a plain-language idea into a ready-to-paste prompt for AI coding agents. The person writes an idea, answers up to five simple questions and copies the finished prompt. Immersive 3D scene: a cloud of loose cubes builds a pair of code braces with each answer, and the page turns from black to yellow. At the end it offers Ronin Gang Studio's paid services and the skill to install. It works with the viewer's own Claude or API key, or with fixed questions, and the skill can be taken to Claude Code, Codex and OpenCode. Spanish and English. Also: prompt generator, idea to prompt, vibecoding helper.">
+<meta name="claude:search" content="App that turns a plain-language idea into a ready-to-paste prompt for AI coding agents. The person writes an idea, answers up to five simple questions and copies the finished prompt. Immersive 3D scene: a cloud of loose cubes builds a pair of code braces with each answer, until its yellow core lights up like a sun and throws the rest into orbit. Black background. At the end it offers Ronin Gang Studio's paid services and the skill to install. It works with the viewer's own Claude or API key, or with fixed questions, and the skill can be taken to Claude Code, Codex and OpenCode. Spanish and English. Also: prompt generator, idea to prompt, vibecoding helper.">
 <meta name="description" content="Contá tu idea, contestá hasta 5 preguntas y llevate el prompt para tu agente de código. Gratis, por Ronin Gang Studio.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0B0B0B;--ink:#F2F0EB;--soft:#A5A29A;--line:#3d3c39;--field:#141414;--go:#F3E721;--onGo:#0B0B0B}
-:root.done{color-scheme:light;--bg:#F3E721;--ink:#0B0B0B;--soft:#3a380c;--line:#8f880f;--field:#fbf6a0;--go:#0B0B0B;--onGo:#F3E721}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:500 16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip;transition:background-color .9s,color .5s}
@@ -30,7 +29,7 @@ header{display:flex;align-items:center;gap:8px;padding:10px 20px;z-index:2;backg
 header a{color:inherit;text-decoration:none;padding:11px 0;font:400 22px/1 "Bebas Neue",Impact,sans-serif;margin-right:auto}
 header button{min-height:44px;padding:8px 12px}
 .gap{flex:1;min-height:36vh}
-.done .gap{min-height:24vh}
+.done .gap{min-height:44vh}
 main{position:relative;width:100%;max-width:640px;margin:0 auto;padding:8px 20px 24px}
 main::before{content:"";position:absolute;inset:-40px -50vw 0;background:linear-gradient(transparent,var(--bg) 64px);z-index:-1}
 .app{isolation:isolate;overflow-x:clip}
@@ -57,9 +56,10 @@ form.own{display:flex;gap:8px}form.own button{flex:none;background:var(--field);
 .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px}
 .row button{padding-inline:0;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;font-size:15px}
 .bar{display:flex;gap:6px}.bar i{flex:1;height:5px;border-radius:3px;background:var(--line)}.bar i.on{background:var(--go)}
-pre{margin:0;max-height:min(36vh,340px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:500 14px/1.6 Montserrat,system-ui,sans-serif;background:#0B0B0B;color:#F2F0EB;border-radius:14px;padding:18px}
+pre{margin:0;max-height:min(36vh,340px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:500 14px/1.6 Montserrat,system-ui,sans-serif;background:var(--field);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:18px;scrollbar-color:#8A8780 transparent}
 .soft a{color:var(--ink);font-weight:600;text-underline-offset:4px;display:inline-block;padding:6px 0}
-.offer{display:grid;gap:14px;padding-top:12px}
+.form{display:grid;gap:14px}
+.offer{display:grid;gap:14px;margin-top:12px;padding:24px 20px;border-radius:20px;background:#F3E721;color:#0B0B0B;--go:#0B0B0B;--onGo:#F3E721;--ink:#0B0B0B;--line:#8f880f}
 .offer h3{font:400 38px/1 "Bebas Neue",Impact,sans-serif;margin:0;text-wrap:balance}
 .offer .btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
 .offer .btn.line{border:1.5px solid var(--ink)}
@@ -252,7 +252,7 @@ function drawKey(){
  const b=el('button',{type:'submit',className:'go',disabled:true},t().kU),w=el('p',{className:'soft'},t().kW(t().kProv));
  inp.oninput=()=>{const v=inp.value.trim(),p=provider(v);b.disabled=!p;w.textContent=p||v.length<20?t().kW(p?p[1]:t().kProv):t().kN};
  $('key').replaceChildren(el('h2',{tabIndex:-1},t().kT),el('p',{},t().kS),
-  el('form',{className:'offer',onsubmit(e){e.preventDefault();const v=inp.value.trim(),p=provider(v);if(!p)return;ai=withKey(v,p);inp.value='';S.basic=false;next()}},inp,b),w,
+  el('form',{className:'form',onsubmit(e){e.preventDefault();const v=inp.value.trim(),p=provider(v);if(!p)return;ai=withKey(v,p);inp.value='';S.basic=false;next()}},inp,b),w,
   el('p',{className:'soft'},el('a',{href:'https://aistudio.google.com/apikey',target:'_blank',rel:'noopener'},t().kG)),row(drawWhere));
  note();show('key');
 }
@@ -381,19 +381,20 @@ if(window.THREE)(async()=>{
  const px=g.getImageData(0,0,c2.width,c2.height).data,cells=[];
  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)if(px[((y*K+K/2)*c2.width+x*K+K/2)*4+3]>120)for(let z=-2;z<=2;z++)cells.push([x-GW/2+.5,GH/2-y-.5,z,0]);
  for(let x=-6;x<=6;x++)for(let y=-6;y<=6;y++)for(let z=-6;z<=6;z++){const d=Math.hypot(x,y,z);if(d<=6.2&&d>4.4)cells.push([x,y,z,1])}
+ for(let i=0;i<2600;i++){const k=i%3,a=Math.random()*6.283,g=()=>(Math.random()+Math.random()+Math.random()-1.5),R=[33,40,49][k]+g()*[2.2,3,7][k];cells.push([a,R,g()*[1.4,2,5][k],2+k])}
  const n=cells.length,A=new Float32Array(n*3),B=new Float32Array(n*3),C=new Float32Array(n*4);
- cells.forEach(([x,y,z,core],i)=>{
+ cells.forEach(([x,y,z,w],i)=>{const core=w===1;
   B.set([x,y,z],i*3);
-  const u=Math.random()*2-1,a=Math.random()*6.283,s=Math.sqrt(1-u*u),r=core?3+Math.random()*6:12+Math.pow(Math.random(),1.6)*30;
+  const u=Math.random()*2-1,a=Math.random()*6.283,s=Math.sqrt(1-u*u),r=core?3+Math.random()*6:(w>1?18:12)+Math.pow(Math.random(),1.6)*30;
   A.set([s*Math.cos(a)*r,u*r*.8,s*Math.sin(a)*r],i*3);
-  C.set([core?0:Math.min(1,Math.max(0,(y+GH/2)/GH*.75+Math.random()*.25)),Math.random(),Math.random(),core],i*4);
+  C.set([core?0:w>1?.7+Math.random()*.3:Math.min(1,Math.max(0,(y+GH/2)/GH*.75+Math.random()*.25)),Math.random(),Math.random(),w],i*4);
  });
  const box=new THREE.BoxGeometry(1,1,1),geo=new THREE.InstancedBufferGeometry();
  geo.index=box.index;geo.setAttribute('position',box.attributes.position);geo.setAttribute('normal',box.attributes.normal);
  geo.setAttribute('a',new THREE.InstancedBufferAttribute(A,3));geo.setAttribute('b',new THREE.InstancedBufferAttribute(B,3));geo.setAttribute('c',new THREE.InstancedBufferAttribute(C,4));geo.instanceCount=n;
- const U={t:{value:0},p:{value:0},pulse:{value:0},busy:{value:0},flip:{value:0}};
+ const U={t:{value:0},p:{value:0},pulse:{value:0},busy:{value:0},burst:{value:0},glow:{value:.2}};
  const mat=new THREE.ShaderMaterial({uniforms:U,vertexShader:`
- attribute vec3 a,b;attribute vec4 c;uniform float t,p,pulse,busy;varying vec3 vN;varying float vC,vL,vD,vR;
+ attribute vec3 a,b;attribute vec4 c;uniform float t,p,pulse,busy,burst;varying vec3 vN,vO,vP;varying float vC,vL,vD,vR;
  mat3 rot(vec3 k,float w){k=normalize(k);float s=sin(w),o=cos(w),q=1.-o;return mat3(q*k.x*k.x+o,q*k.x*k.y+s*k.z,q*k.x*k.z-s*k.y,q*k.x*k.y-s*k.z,q*k.y*k.y+o,q*k.y*k.z+s*k.x,q*k.x*k.z+s*k.y,q*k.y*k.z-s*k.x,q*k.z*k.z+o);}
  void main(){
   float l=smoothstep(c.x*.8,c.x*.8+.2,p);l=l*l*(3.-2.*l);
@@ -401,36 +402,56 @@ if(window.THREE)(async()=>{
   vec3 q=vec3(a.x*cs-a.z*sn,a.y,a.x*sn+a.z*cs);
   q+=vec3(sin(t*.5+a.y*.3+c.z*6.),cos(t*.4+a.x*.25),sin(t*.45+a.z*.3))*(1.1+busy*1.6);
   q*=1.+pulse*.09*(.4+c.y)-busy*.16;
-  vec3 e=b;e+=normalize(b+.01)*sin(t*1.6+b.y*.35+b.x*.2)*(.12+busy*.45);
+  float orbit=step(1.5,c.w);vec3 e=b;
+  if(orbit>.5){ // three tilted rings, each on its own axis and speed
+   float k=c.w-2.,g=b.x+t*(k<.5?.34:k<1.5?-.24:.13)*(.85+.3*c.y);
+   e=vec3(cos(g)*b.y,b.z+sin(g*3.+t)*.5,sin(g)*b.y);
+   e=rot(k<.5?vec3(1.,.15,.35):k<1.5?vec3(.3,.1,1.):vec3(1.,0.,-.5),k<.5?1.15:k<1.5?.75:.28)*e;
+   e*=1.+burst*(.5+c.y*1.1);
+  }else{e+=normalize(b+.01)*(sin(t*1.6+b.y*.35+b.x*.2)*(.12+busy*.45)+burst*(1.5+5.*c.y*c.z));}
   vec3 m=mix(q,e,l);m.z+=sin(l*3.1416)*(6.+10.*c.y);
-  mat3 r=rot(vec3(c.y-.5,c.z-.5,.35),(1.-l)*(t*(.3+c.y)+c.z*6.));
-  float s=mix(.35+c.y*c.y*1.25,.9,l);
+  float loose=max(1.-l,orbit);
+  mat3 r=rot(vec3(c.y-.5,c.z-.5,.35),loose*(t*(.3+c.y)+c.z*6.)+burst*c.y*2.);
+  float s=mix(.35+c.y*c.y*1.25,mix(.93,.25+c.y*c.y*1.35,orbit),l);
   vec4 v=modelViewMatrix*vec4(m+r*(position*s),1.);
-  vN=normalize(normalMatrix*(r*normal));vC=c.w;vL=l;vD=-v.z;vR=c.z;gl_Position=projectionMatrix*v;}`,
+  vO=r*normal;vP=m;vN=normalize(normalMatrix*vO);vC=c.w;vL=l;vD=-v.z;vR=c.z;gl_Position=projectionMatrix*v;}`,
  fragmentShader:`
- uniform float flip,busy,t;varying vec3 vN;varying float vC,vL,vD,vR;
+ uniform float glow,burst,t;varying vec3 vN,vO,vP;varying float vC,vL,vD,vR;
  void main(){vec3 N=normalize(vN);float d=max(dot(N,normalize(vec3(-.5,.75,.6))),0.),k=max(dot(N,normalize(vec3(.8,-.2,.3))),0.);
+  float core=step(.5,vC)*step(vC,1.5),orbit=step(1.5,vC);
   vec3 white=vec3(.95,.94,.92),yel=vec3(.953,.906,.129),gr=vec3(.36,.355,.34);
-  vec3 night=mix(mix(gr,white,max(vL,step(.8,vR)*.8)),yel,vC)*(.2+.85*d+.14*k);
-  vec3 day=mix(vec3(.045),vec3(1.,.995,.96),vC)*(.5+.6*d+.2*k)+vec3(.10,.095,.01)*k*(1.-vC);
-  vec3 col=mix(night,day,flip);
-  vec3 bg=mix(vec3(.043),vec3(.953,.906,.129),flip);
-  gl_FragColor=vec4(mix(col,bg,smoothstep(120.,190.,vD)*.85),1.);}`});
+  vec3 base=mix(mix(gr,white,max(vL*(1.-orbit*.45),step(.8,vR)*.8)),yel,max(core,orbit*step(.72,fract(vR*7.))*vL));
+  vec3 col=base*(.2+.85*d+.14*k);
+  // the core lights everything around it
+  float r2=dot(vP,vP),near=max(dot(normalize(vO),normalize(-vP)),0.);
+  col+=yel*base*near*glow*620./(120.+r2)*(1.-core);
+  col=mix(col,mix(yel,vec3(1.,.98,.72),.35+.45*glow)*(.62+.38*d+.12*sin(t*2.+vP.y)),core*glow);
+  col+=yel*burst*.35;
+  gl_FragColor=vec4(mix(col,vec3(.043),smoothstep(130.,200.,vD)*.8),1.);}`});
+ const halo=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:`
+ uniform float glow,burst;varying vec2 u;void main(){u=uv*2.-1.;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);float s=length(modelViewMatrix[0].xyz)*(50.+62.*glow+210.*burst);gl_Position=projectionMatrix*(c+vec4(position.xy*s,0.,0.));}`,fragmentShader:`
+ uniform float glow,burst,t;varying vec2 u;void main(){float r=length(u),a=atan(u.y,u.x);float f=pow(max(0.,1.-r),2.6);
+  float ray=.72+.28*sin(a*9.+t*.35)*sin(a*5.-t*.22);
+  gl_FragColor=vec4(vec3(1.,.9,.16)*f*(glow*(1.05+.12*sin(t*1.3))*ray+burst*.9),f*(glow*.6+burst));}`}));
+ halo.frustumCulled=false;halo.renderOrder=2;
  const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;
- const sc=new THREE.Scene(),grp=new THREE.Group();grp.add(mesh);sc.add(grp);
+ const sc=new THREE.Scene(),grp=new THREE.Group();grp.add(mesh,halo);sc.add(grp);
  const D=130,cam=new THREE.PerspectiveCamera(34,1,1,400);cam.position.z=D;
- let w=0,h=0,tx=0,ty=0,mx=0,my=0,pos=null,last=0,clock=0;
+ let w=0,h=0,tx=0,ty=0,mx=0,my=0,fired=false,pos=null,last=0,clock=0;
  const size=()=>{w=innerWidth;h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,w<700?1.75:2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(still.matches)req()};
  addEventListener('pointermove',e=>{tx=e.clientX/w-.5;ty=e.clientY/h-.5},{passive:true});
  // The object always lives in whatever space the text leaves free
  function spot(){const r=main.getBoundingClientRect(),wide=w>=900;let x,y,s;
-  if(wide){const l=r.right;x=(l+w)/2;y=h*.52;s=Math.min((w-l)*.47,h*.4)}
-  else{const top=52,bot=Math.max(r.top,h*.12);x=w/2;y=(top+bot)/2;s=Math.min(w*.4,Math.max(40,(bot-top)*.62))}
+  if(wide){const l=r.right;x=(l+w)/2;y=h*.52;s=W.p===1?Math.min((w-l)*.44,h*.36):Math.min((w-l)*.47,h*.4)}
+  else{const top=52,bot=Math.max(r.top,h*.12);x=w/2;y=(top+bot)/2;s=W.p===1?Math.min(w*.36,Math.max(40,(bot-top)*.5)):Math.min(w*.4,Math.max(40,(bot-top)*.62))}
   return[x,y,s]}
  let queued=false;const req=()=>{if(!queued){queued=true;requestAnimationFrame(frame)}};
  function frame(now){queued=false;const dt=Math.min(.05,(now-last)/1000||.016);last=now;const quiet=still.matches,e=k=>quiet?1:1-Math.exp(-dt*k);
   if(!quiet)clock+=dt*(1+U.busy.value*2.2);U.t.value=clock+20;
-  U.p.value+=(W.p-U.p.value)*e(1.9);U.busy.value+=(W.busy-U.busy.value)*e(3);U.flip.value+=((W.p===1?1:0)-U.flip.value)*e(3.2);
+  U.p.value+=(W.p-U.p.value)*e(W.p===1?2.6:1.9);U.busy.value+=(W.busy-U.busy.value)*e(3);
+  if(W.p<1)fired=false;else if(!fired&&U.p.value>.9){fired=true;if(!quiet)U.burst.value=1}
+  U.burst.value=quiet?0:U.burst.value*Math.exp(-dt*1.7);
+  U.glow.value+=((W.p===1&&U.p.value>.85?1:.12+U.p.value*.3+W.busy*.25)-U.glow.value)*e(4);
   W.pulse*=quiet?0:Math.exp(-dt*4);U.pulse.value+=(W.pulse-U.pulse.value)*e(14);
   mx+=(tx-mx)*e(3);my+=(ty-my)*e(3);
   const q=spot();pos=pos?pos.map((v,i)=>v+(q[i]-v)*e(3.5)):q;
