@@ -126,7 +126,7 @@ const pitch=()=>`${t().hi}\n\n${S.idea.slice(0,700)}${S.qa.length?'\n\n'+S.qa.ma
 const T={
 es:{lang:'English',h1:'Contá tu idea. Llevate el prompt.',sub:'Escribila como te salga. Tocás unas pocas respuestas y te doy el texto listo para pegar en Claude Code, Codex o Cursor.',label:'Tu idea',ph:'Quiero una app para…',start:'Empezar',talk:'Hablar',stop:'Listo',
  chips:[['Turnos para mi negocio','Quiero una app para que mis clientes saquen turno desde el celular, sin tener que escribirme'],['Una web que venda','Quiero una página que muestre lo que hago y que la gente me pueda comprar o escribir'],['Ordenar mis gastos','Quiero algo muy simple para anotar mis gastos y ver en qué se me va la plata']],
- t1:'Leyendo tu idea',t2:'Escribo tu prompt',ts:'Unos segundos',askT:'Tocá y listo',askS:'Podés elegir varias. La primera de cada una es la que te recomiendo, y lo que dejes vacío lo decido yo.',other:'Otra',own:'Contalo a tu manera',go:'Dame el prompt',back:'Volver',
+ again2:'Al recargar se borró tu clave, por seguridad. Pegala de nuevo: tus respuestas siguen acá.',t1:'Leyendo tu idea',t2:'Escribo tu prompt',ts:'Unos segundos',askT:'Tocá y listo',askS:'Podés elegir varias. La primera de cada una es la que te recomiendo, y lo que dejes vacío lo decido yo.',other:'Otra',own:'Contalo a tu manera',go:'Dame el prompt',back:'Volver',
  ready:'Tu prompt está listo',copy:'Copiar prompt',copied:'Copiado. Pegalo en tu herramienta.',nocopy:'No pude copiarlo. Mantené apretado el texto para seleccionarlo.',again:'Otra idea',edit:'Cambiar mis respuestas',
  by:'Una herramienta gratis de Ronin Gang Studio. Hacemos webs, apps y agentes de IA.',see:'Conocenos',offer:'¿Preferís que te lo hagamos nosotros?',offerS:'Ya tenés la idea clara. En Ronin Gang Studio la construimos por vos.',wa:'Mandar mi idea por WhatsApp',web:'Ver todo en roningangstudio.com',hi:'Hola Ronin, quiero que me hagan esto:',
  plans:[['Landing','Una página que presenta y vende','desde USD 100','web'],['Web completa','Varias secciones, lista para tu negocio','desde USD 490','web'],['Equipo de agentes de IA','1 coordinador y 4 especialistas, instalados','USD 490','ag'],['Agente a medida','Diseñado para cómo trabajás vos','desde USD 1.200','ag']],
@@ -137,10 +137,10 @@ es:{lang:'English',h1:'Contá tu idea. Llevate el prompt.',sub:'Escribila como t
  tT:'Usalo con tus tokens',tS:'Copiá esto y pegalo en Claude Code, Codex, OpenCode o tu chat de IA. Te hace las preguntas ahí mismo.',tC:'Copiar con mi idea',tOk:'Copiado. Pegalo en tu IA.',
  inst:'Instalalo una vez y queda',get:[['App de Claude','Plugin listo para subir','Bajar','plugin'],['Claude Code, Codex y OpenCode','Un comando para la terminal','Copiar','cmd'],['Skill en .zip','Para instalarla a mano','Bajar','zip']],done1:'Copiado',
  gift:'¿Querés enterarte de lo próximo que hagamos? Escribinos:',subj:'Quiero enterarme de lo nuevo de Ronin',
- basic:'Claude no está disponible acá, así que sigo con las preguntas básicas.',cut:'El texto quedó cortado. Probá con una idea más corta.',kErr:'No pude hablar con tu proveedor. Probá de nuevo o elegí otra opción.',lost:'Se cortó la conexión con la IA. Armé el prompt con tus respuestas.'},
+ basic:'La IA no respondió, así que sigo con las preguntas básicas.',cut:'El texto quedó cortado. Probá con una idea más corta.',kErr:'No pude hablar con tu proveedor. Probá de nuevo o elegí otra opción.',lost:'Se cortó la conexión con la IA. Armé el prompt con tus respuestas.'},
 en:{lang:'Español',h1:'Tell your idea. Take the prompt.',sub:'Write it however it comes out. Tap a few answers and I hand you text ready to paste into Claude Code, Codex or Cursor.',label:'Your idea',ph:'I want an app for…',start:'Start',talk:'Speak',stop:'Done',
  chips:[['Bookings for my business','I want an app where my customers book a time from their phone without having to message me'],['A site that sells','I want a page that shows what I do and lets people buy from me or write to me'],['Sort out my spending','I want something very simple to log my expenses and see where my money goes']],
- t1:'Reading your idea',t2:'Writing your prompt',ts:'A few seconds',askT:'Tap and done',askS:'You can pick several. The first of each is the one I recommend, and I decide whatever you leave empty.',other:'Something else',own:'Tell me your own way',go:'Give me the prompt',back:'Back',
+ again2:'Reloading erased your key, for safety. Paste it again: your answers are still here.',t1:'Reading your idea',t2:'Writing your prompt',ts:'A few seconds',askT:'Tap and done',askS:'You can pick several. The first of each is the one I recommend, and I decide whatever you leave empty.',other:'Something else',own:'Tell me your own way',go:'Give me the prompt',back:'Back',
  ready:'Your prompt is ready',copy:'Copy prompt',copied:'Copied. Paste it into your tool.',nocopy:'I could not copy it. Press and hold the text to select it.',again:'Another idea',edit:'Change my answers',
  by:'A free tool by Ronin Gang Studio. We make websites, apps and AI agents.',see:'Meet us',offer:'Rather have us build it?',offerS:'Your idea is clear now. At Ronin Gang Studio we build it for you.',wa:'Send my idea on WhatsApp',web:'See everything at roningangstudio.com',hi:'Hi Ronin, I would like you to build this:',
  plans:[['Landing page','One page that presents and sells','from USD 100','web'],['Full website','Several sections, ready for your business','from USD 490','web'],['AI agent team','1 coordinator and 4 specialists, installed','USD 490','ag'],['Custom agent','Designed around how you work','from USD 1,200','ag']],
@@ -151,7 +151,7 @@ en:{lang:'Español',h1:'Tell your idea. Take the prompt.',sub:'Write it however 
  tT:'Use it with your tokens',tS:'Copy this and paste it into Claude Code, Codex, OpenCode or your AI chat. It asks you the questions right there.',tC:'Copy with my idea',tOk:'Copied. Paste it into your AI.',
  inst:'Install it once and keep it',get:[['Claude app','Plugin ready to upload','Download','plugin'],['Claude Code, Codex and OpenCode','One command for the terminal','Copy','cmd'],['Skill as .zip','To install by hand','Download','zip']],done1:'Copied',
  gift:'Want to hear about what we make next? Write to us:',subj:'Keep me posted on Ronin',
- basic:'Claude is not available here, so I will use the basic questions.',cut:'The text was cut short. Try a shorter idea.',kErr:'I could not reach your provider. Try again or choose another option.',lost:'The connection to the AI dropped. I built the prompt from your answers.'}};
+ basic:'The AI did not answer, so I will use the basic questions.',cut:'The text was cut short. Try a shorter idea.',kErr:'I could not reach your provider. Try again or choose another option.',lost:'The connection to the AI dropped. I built the prompt from your answers.'}};
 // Used when Claude cannot be reached
 const BASIC={
 es:[['¿Quién lo va a usar?',['Mis clientes','Solo yo','Mi equipo y yo']],['¿Dónde lo van a usar más?',['En el celular','En la compu','En los dos por igual']],['¿Qué no puede faltar en la primera versión?',['Una sola función, muy bien hecha','Guardar datos y verlos después','Recibir pagos o pedidos']],['¿Ya tenés algo armado?',['No, arranco de cero','Sí, una web o app para mejorar','Solo tengo el diseño o la idea dibujada']],['¿Cómo querés que se sienta?',['Simple y claro','Elegante y oscuro','Con mucho color y energía']]],
@@ -159,14 +159,14 @@ en:[['Who will use it?',['My customers','Only me','My team and me']],['Where wil
 let S={lang:(navigator.language||'es').startsWith('en')?'en':'es',view:'idea',idea:'',qa:[],qs:[],ans:[],out:null,basic:false},run=0,sample=null,ctl=null;
 const t=()=>T[S.lang];
 const sampleP=(async()=>{try{sample=await window.claude?.use?.('sample')||null}catch{sample=null}return sample})();
-let ai=null; // whoever answers: the viewer's Claude, or the viewer's own key. The key lives only in this closure.
+let resume=false;let ai=null; // whoever answers: the viewer's Claude, or the viewer's own key. The key lives only in this closure.
 const cut=x=>JSON.parse(x.slice(x.indexOf('{'),x.lastIndexOf('}')+1));
 const chat=(u,model)=>({u,h:k=>({authorization:'Bearer '+k}),b:p=>({model,messages:[{role:'user',content:p}]}),o:j=>[j.choices?.[0]?.message?.content,j.choices?.[0]?.finish_reason==='length']});
 const PROV=[
  [/^sk-ant-/,'Anthropic',{u:'https://api.anthropic.com/v1/messages',h:k=>({'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}),b:p=>({model:'claude-sonnet-5-6',max_tokens:6000,messages:[{role:'user',content:p}]}),o:j=>[j.content?.filter(c=>c.type==='text').map(c=>c.text).join(''),j.stop_reason==='max_tokens']}],
  [/^sk-or-/,'OpenRouter',chat('https://openrouter.ai/api/v1/chat/completions','openrouter/auto')],
  [/^gsk_/,'Groq',chat('https://api.groq.com/openai/v1/chat/completions','openai/gpt-oss-120b')],
- [/^(AIza|AQ\.)/,'Google',{u:'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',h:k=>({'x-goog-api-key':k}),b:p=>({contents:[{parts:[{text:p}]}]}),o:j=>[j.candidates?.[0]?.content?.parts?.filter(x=>!x.thought).map(x=>x.text||'').join(''),j.candidates?.[0]?.finishReason==='MAX_TOKENS']}],
+ [/^(AIza|AQ\.)/,'Google',{u:'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',h:k=>({'x-goog-api-key':k}),b:p=>({contents:[{parts:[{text:p}]}]}),o:j=>[j.candidates?.[0]?.content?.parts?.filter(x=>!x.thought).map(x=>x.text||'').join(''),j.candidates?.[0]?.finishReason==='MAX_TOKENS']}],
  [/^sk-/,'OpenAI',chat('https://api.openai.com/v1/chat/completions','gpt-6-luna')]];
 const provider=k=>k.length>19&&!/\s/.test(k)?PROV.find(x=>x[0].test(k)):null;
 function withKey(k,[,,d]){
@@ -176,6 +176,15 @@ function withKey(k,[,,d]){
   const[x,c]=d.o(await r.json());if(!x?.trim())throw 0;return{text:x,truncated:!!c}};
  return{own:true,text,json:async(p,sig)=>cut((await text(p,sig)).text)};
 }
+// Ronin's own endpoint: it holds the key, the page never sees it
+const API='';
+async function ronin(kind,signal,on){
+ const r=await fetch(API,{method:'POST',signal,credentials:'omit',headers:{'content-type':'application/json'},body:JSON.stringify({kind,idea:S.idea,qa:S.qa,lang:S.lang})});
+ if(!r.ok)throw{status:r.status};
+ const rd=r.body.getReader(),d=new TextDecoder();let x='';
+ for(;;){const{done,value}=await rd.read();if(done)break;x+=d.decode(value,{stream:true});on?.(x)}
+ if(!x.trim())throw 0;return x}
+const withRonin={json:async(p,sig)=>cut(await ronin('ask',sig)),text:async(p,sig,on)=>({text:await ronin('prompt',sig,on),truncated:false})};
 const withClaude=s=>({text:(p,signal,on)=>s(p,{signal,cache:false,onText:x=>on?.(x.text)}),json:(p,signal)=>s.json(p,{signal,cache:false})});
 const world={p:0,busy:0,pulse:0};
 const note=m=>$('note').textContent=m||'';
@@ -219,6 +228,7 @@ Preserve the person's intention. Do not add features nobody asked for. Never lea
 async function next(){
  const id=++run;note('');S.qa=[];S.ans=[];
  if(!S.basic){
+  if(!ai&&API&&!window.claude)ai=withRonin;
   if(!ai&&!window.claude)return drawWhere();
   think(false);
   if(!ai)await Promise.race([sampleP,new Promise(r=>setTimeout(r,5000))]);
@@ -226,7 +236,7 @@ async function next(){
   if(!ai&&sample)ai=withClaude(sample);
   if(!ai)return drawWhere();
   try{
-   ctl=new AbortController();
+   ctl=new AbortController();const c0=ctl;setTimeout(()=>{if(id===run&&S.view==='think')c0.abort()},25000);
    const r=await ai.json(askP(),ctl.signal);
    if(id!==run)return;
    const str=x=>typeof x==='string'&&x.trim();
@@ -245,10 +255,11 @@ async function copy(x,b,msg){try{await navigator.clipboard.writeText(x);const o=
 const getList=()=>el('ul',{className:'get'},...t().get.map(([a,b,c,k])=>el('li',{},el('div',{},el('b',{},a),el('span',{},b)),
  k==='cmd'?el('button',{type:'button',className:'btn',onclick(){copy(CMD,this,t().done1)}},c):el('a',{className:'btn',target:'_blank',rel:'noopener',href:`${PAGE}human-to-code-translator.${k}`},c))));
 const row=f=>el('div',{className:'row'},el('button',{type:'button',onclick:f},t().back));
-function drawWhere(){
+function drawWhere(keep){
+ resume=keep===true;
  const o=(a,b,f)=>el('button',{type:'button',onclick:f},el('span',{},el('b',{},a),el('span',{},b)));
  $('where').replaceChildren(el('h2',{tabIndex:-1},t().noTok),el('p',{},t().noTokS),
-  el('div',{className:'opts pick'},o(t().wB,t().wBs,()=>{S.basic=true;next()}),o(t().wK,t().wKs,drawKey),o(t().wT,t().wTs,drawTools)),
+  el('div',{className:'opts pick'},o(t().wB,t().wBs,()=>{S.basic=true;resume?finish():next()}),o(t().wK,t().wKs,()=>drawKey()),o(t().wT,t().wTs,()=>drawTools())),
   row(()=>{run++;note();show('idea')}));
  note();show('where');
 }
@@ -257,13 +268,13 @@ function drawKey(){
  const b=el('button',{type:'submit',className:'go',disabled:true},t().kU),w=el('p',{className:'soft'},t().kW(t().kProv));
  inp.oninput=()=>{const v=inp.value.trim(),p=provider(v);b.disabled=!p;w.textContent=p||v.length<20?t().kW(p?p[1]:t().kProv):t().kN};
  $('key').replaceChildren(el('h2',{tabIndex:-1},t().kT),el('p',{},t().kS),
-  el('form',{className:'form',onsubmit(e){e.preventDefault();const v=inp.value.trim(),p=provider(v);if(!p)return;ai=withKey(v,p);inp.value='';S.basic=false;next()}},inp,b),w,
-  el('p',{className:'soft'},el('a',{href:'https://aistudio.google.com/apikey',target:'_blank',rel:'noopener'},t().kG)),row(drawWhere));
+  el('form',{className:'form',onsubmit(e){e.preventDefault();const v=inp.value.trim(),p=provider(v);if(!p)return;ai=withKey(v,p);inp.value='';S.basic=false;resume?finish():next()}},inp,b),w,
+  el('p',{className:'soft'},el('a',{href:'https://aistudio.google.com/apikey',target:'_blank',rel:'noopener'},t().kG)),row(()=>drawWhere(resume)));
  note();show('key');
 }
 function drawTools(){
  const b=el('button',{type:'button',className:'go',onclick(){copy(starter(),b,t().tOk)}},t().tC);
- $('tools').replaceChildren(el('h2',{tabIndex:-1},t().tT),el('p',{},t().tS),b,el('h3',{},t().inst),getList(),row(drawWhere));
+ $('tools').replaceChildren(el('h2',{tabIndex:-1},t().tT),el('p',{},t().tS),b,el('h3',{},t().inst),getList(),row(()=>drawWhere(resume)));
  note();show('tools');
 }
 const starter=()=>`Act as Human-to-Code Translator, by Ronin Gang Studio. I do not code. Turn my idea into one complete prompt for an AI coding agent. Do not build anything yet.
@@ -293,7 +304,7 @@ function drawAsk(){
   row(back));
  show('ask');tick();
 }
-function back(){run++;ctl?.abort();note();if(window.claude){show('idea');$('txt').focus()}else drawWhere()}
+function back(){run++;ctl?.abort();note();if(window.claude||API){show('idea');$('txt').focus()}else drawWhere()}
 
 function local(){
  const es=S.lang==='es',L=(a,b)=>es?a:b,A=S.qa.map(x=>`- ${x.q} ${x.a}`).join('\n');
@@ -326,7 +337,9 @@ ${A?`\n# ${L('Lo que ya respondió','What they already answered')}\n${A}\n`:''}
 - [ ] ${L('Contaste qué probaste, cómo y qué quedó pendiente, sin afirmar nada sin evidencia.','You reported what you tested, how, and what is pending, claiming nothing without evidence.')}`;
 }
 async function finish(){
- const id=++run;ctl?.abort();S.qa=S.qs.map((x,i)=>({q:x.q,a:[...(S.ans[i]?.sel||[]).map(k=>x.o[k]),S.ans[i]?.own.trim()].filter(Boolean).join('; ')})).filter(x=>x.a);think(true);let msg='',out='';
+ const id=++run;ctl?.abort();S.qa=S.qs.map((x,i)=>({q:x.q,a:[...(S.ans[i]?.sel||[]).map(k=>x.o[k]),S.ans[i]?.own.trim()].filter(Boolean).join('; ')})).filter(x=>x.a);if(!S.basic&&!ai&&!window.claude){if(API)ai=withRonin;else{drawWhere(true);note(t().again2);return}}
+ if(!S.basic&&!ai&&sample)ai=withClaude(sample);
+ think(true);let msg='',out='';
  if(ai&&!S.basic){
   try{ctl=new AbortController();const r=await ai.text(endP(),ctl.signal,x=>{if(id===run){$('live').hidden=false;$('live').textContent=x;$('live').scrollTop=1e6}});if(id!==run)return;out=(r.text||'').trim();if(r.truncated)msg=t().cut}catch{if(id!==run)return;msg=t().lost}
  }else await new Promise(r=>setTimeout(r,350));
@@ -358,7 +371,7 @@ function boot(d){
 }
 $('txt').oninput=typed;
 $('txt').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!$('start').disabled)$('start').click()};
-$('start').onclick=()=>{S.out=null;if(window.claude)S.basic=false;S.idea=$('txt').value.trim();dict?.stop?.();next()};
+$('start').onclick=()=>{S.out=null;if(window.claude||API)S.basic=false;S.idea=$('txt').value.trim();dict?.stop?.();next()};
 $('lang').onclick=()=>{S.lang=S.lang==='es'?'en':'es';words();note();if(S.view==='ask'){if(S.basic)S.qs=basicQs();drawAsk()}else if(S.view==='where')drawWhere();else if(S.view==='key')drawKey();else if(S.view==='tools')drawTools();else if(S.view==='result')drawResult();save()};
 // Voice, where the viewer's app offers it
 let dict=null,listening=false,base='';
