@@ -1,10 +1,12 @@
 // Human to code — by Ronin Gang Studio
-// Keeps the AI key out of the page. Only builds these two prompts: it is not an open proxy.
+// Free AI for the page, with no key anywhere. Only builds these two prompts: it is not an open proxy.
 const ORIGINS = ['https://roningangstudio.github.io', 'https://roningangstudio.com', 'https://www.roningangstudio.com'];
-const GEMINI = ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest'];
-const LLAMA = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
-// Google's free tier may not serve these countries: they go straight to Workers AI
-const NO_FREE_GEMINI = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO CH GB'.split(' '));
+// Free Workers AI models, best first. The daily free quota is shared; past it, calls fail (they are never billed on the free plan).
+const MODELS = [
+  ['@cf/google/gemma-4-26b-a4b-it', { chat_template_kwargs: { enable_thinking: false } }],
+  ['@cf/openai/gpt-oss-120b', { reasoning_effort: 'low' }],
+  ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', {}],
+];
 
 const clean = (x, n) => String(x ?? '').replaceAll('"""', '"').slice(0, n).trim();
 
@@ -24,7 +26,7 @@ Reply only with JSON: {"questions":[{"q":"...","o":["...","...","..."]}]}`;
 
 ${talk}
 
-Write in ${L}. Output the prompt only: no introduction, no closing remark, no code fences. Use short headings starting with "# " in this order, dropping any that adds nothing: task; context; expected result (what the person sees and does); before changing anything (inspect the project if one exists, report contradictions); functional requirements (numbered, observable); technical requirements (simplest reliable stack, justified; only components a requirement needs); assumptions (everything the person did not confirm); steps (small, verifiable); constraints (preserve what works, never delete user data, never expose secrets, never invent keys or integrations, ask for what is missing); tests; done when (checklist); final report (what was verified and how, no claims without evidence).
+Write in ${L}. Output the prompt only: no introduction, no closing remark, no code fences. Use short headings starting with "# ", also written in that language, in this order, dropping any that adds nothing: task; context; expected result (what the person sees and does); before changing anything (inspect the project if one exists, report contradictions); functional requirements (numbered, observable); technical requirements (simplest reliable stack, justified; only components a requirement needs); assumptions (everything the person did not confirm); steps (small, verifiable); constraints (preserve what works, never delete user data, never expose secrets, never invent keys or integrations, ask for what is missing); tests; done when (checklist); final report (what was verified and how, no claims without evidence).
 Preserve the person's intention. Do not add features nobody asked for. Never leave a placeholder. Tight and specific: 300 to 550 words. Anything not answered is yours to decide: list it under assumptions.`;
 }
 
@@ -46,26 +48,14 @@ function plain(stream, pick) {
   }));
 }
 
-async function gemini(prompt, kind, env) {
-  for (const model of GEMINI) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        ...(kind === 'ask' ? { generationConfig: { responseMimeType: 'application/json' } } : {}),
-      }),
-    });
-    if (r.ok) return plain(r.body, j => j.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join(''));
-    console.log('gemini', model, r.status);
-    await r.body?.cancel();
+async function think(prompt, env) {
+  for (const [model, extra] of MODELS) {
+    try {
+      const body = await env.AI.run(model, { messages: [{ role: 'user', content: prompt }], stream: true, max_tokens: 2500, ...extra });
+      return plain(body, j => j.choices?.[0]?.delta?.content ?? j.response);
+    } catch (e) { console.log(model, e?.message); }
   }
   return null;
-}
-
-async function llama(prompt, kind, env) {
-  const s = await env.AI.run(LLAMA, { messages: [{ role: 'user', content: prompt }], stream: true, max_tokens: kind === 'ask' ? 600 : 1500 });
-  return plain(s, j => j.response ?? j.choices?.[0]?.delta?.content);
 }
 
 export default {
@@ -86,11 +76,8 @@ export default {
     const kind = b?.kind === 'ask' ? 'ask' : 'prompt', idea = clean(b?.idea, 4000);
     if (idea.length < 4) return no(400, 'idea');
     const qa = (Array.isArray(b.qa) ? b.qa : []).slice(0, 5).map(x => ({ q: clean(x?.q, 200), a: clean(x?.a, 600) })).filter(x => x.q && x.a);
-    const prompt = build({ kind, idea, qa, lang: b.lang });
-    let out = null, by = 'google';
-    try { if (env.GEMINI_KEY && !NO_FREE_GEMINI.has(req.cf?.country)) out = await gemini(prompt, kind, env); } catch (e) { console.log('gemini', e?.message); }
-    if (!out) { by = 'cloudflare'; try { out = await llama(prompt, kind, env); } catch (e) { console.log('llama', e?.message); } }
+    const out = await think(build({ kind, idea, qa, lang: b.lang }), env);
     if (!out) return no(503, 'no ai left today');
-    return new Response(out, { headers: { ...cors, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-ai': by } });
+    return new Response(out, { headers: { ...cors, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
   },
 };
