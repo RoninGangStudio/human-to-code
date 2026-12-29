@@ -8,6 +8,8 @@ const MODELS = [
   ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', {}],
 ];
 
+const WAIT = 6000;
+
 const clean = (x, n) => String(x ?? '').replaceAll('"""', '"').slice(0, n).trim();
 
 function build({ kind, idea, qa, lang }) {
@@ -52,7 +54,17 @@ async function think(prompt, env) {
   for (const [model, extra] of MODELS) {
     try {
       const body = await env.AI.run(model, { messages: [{ role: 'user', content: prompt }], stream: true, max_tokens: 2500, ...extra });
-      return plain(body, j => j.choices?.[0]?.delta?.content ?? j.response);
+      const rd = plain(body, j => j.choices?.[0]?.delta?.content ?? j.response).getReader();
+      // A stuck or silent model gives way to the next one
+      let timer;
+      const first = await Promise.race([rd.read(), new Promise(r => { timer = setTimeout(r, WAIT); })]);
+      clearTimeout(timer);
+      if (!first || first.done) { rd.cancel().catch(() => {}); console.log(model, 'silent'); continue; }
+      return new ReadableStream({
+        start(c) { c.enqueue(first.value); },
+        async pull(c) { const { done, value } = await rd.read(); if (done) c.close(); else c.enqueue(value); },
+        cancel() { return rd.cancel(); },
+      });
     } catch (e) { console.log(model, e?.message); }
   }
   return null;
